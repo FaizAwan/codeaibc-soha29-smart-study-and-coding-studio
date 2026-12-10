@@ -123,6 +123,7 @@ body {
 }
 .chip:hover { border-color: var(--blue); box-shadow: 0 0 12px var(--blue-glow); }
 .chip:active { transform: translateY(2px) scale(.96); }
+.chip.on { border-color: var(--blue); background: rgba(28, 176, 246, .18); color: #fff; box-shadow: 0 0 12px var(--blue-glow); }
 .icon-chip { font-size: 1.05rem; padding: 6px 11px; line-height: 1; }
 .account { display: flex; gap: 8px; align-items: center; }
 .email-badge {
@@ -281,6 +282,22 @@ select option { background: var(--card); color: var(--text); }
 }
 .card-list button:hover { box-shadow: 0 0 12px var(--blue-glow); }
 .card-list button:active { transform: translateY(2px); border-bottom-width: 1px; }
+
+/* ===== Coding Q&A explorer ===== */
+.wide-input { width: 100%; margin-bottom: 12px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.qa-results { display: grid; gap: 12px; margin-bottom: 18px; }
+.qa-item {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; box-shadow: var(--shadow);
+  animation: fadeUp .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.qa-item:hover { border-color: var(--border-strong); }
+.qa-head { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.qa-q { font-weight: 900; color: #fff; font-size: 1.02rem; margin-bottom: 6px; }
+[data-theme="light"] .qa-q { color: var(--text); }
+.qa-a { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+.qa-item .code-block { margin: 8px 0; }
 
 /* ===== Flip cards ===== */
 .stats { display: flex; gap: 22px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; color: var(--muted); }
