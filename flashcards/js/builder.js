@@ -13,7 +13,7 @@ const Builder = (() => {
     onChange = callback || (() => {});
     decks = Store.load();
     if (!decks.length) {
-      const starter = Starters.build('bio-cells');
+      const starter = Starters.build('bio-cells') || Starters.build(Starters.ids()[0]);
       decks.push({ id: uid(), name: starter.name, subject: starter.subject, level: starter.level, cards: starter.cards.map(toCard) });
       persist();
     }
@@ -203,6 +203,48 @@ const Builder = (() => {
     onChange(deck);
   }
 
+  // Adds a brand-new deck from a plain object and makes it active.
+  // Used by the Coding Q&A "Quiz Me on These" button.
+  function addDeck(opts) {
+    const d = {
+      id: uid(),
+      name: opts.name || 'Untitled deck',
+      subject: opts.subject || 'General',
+      level: opts.level || 'Coding / Tech',
+      cards: (opts.cards || []).map(c => toCard(c))
+    };
+    decks.push(d);
+    persist();
+    refreshSubjectOptions();
+    setActive(d.id);
+    renderSelect();
+    return d;
+  }
+
+  // Adds one card to a deck with the given name, creating the deck if it is missing.
+  // Extra fields (lang, topic) are kept on the card so the Coding Q&A search can use them.
+  function addCardToNamedDeck(deckName, subject, level, card) {
+    let deck = decks.find(d => d.name === deckName);
+    if (!deck) {
+      deck = { id: uid(), name: deckName, subject: subject || 'General', level: level || 'Coding / Tech', cards: [] };
+      decks.push(deck);
+    }
+    deck.cards.push({
+      id: uid(),
+      term: card.term,
+      definition: card.definition,
+      code: card.code || '',
+      isCode: !!card.isCode,
+      lang: card.lang || '',
+      topic: card.topic || '',
+      status: null
+    });
+    persist();
+    refreshSubjectOptions();
+    renderSelect();
+    return deck;
+  }
+
   function newDeck() {
     const subject = $('deckSubject').value.trim() || 'General';
     const level = $('deckLevel').value;
@@ -342,6 +384,34 @@ const Builder = (() => {
     });
   }
 
+  // Adds every built-in starter deck that is not already in the library.
+  function addAllStarters() {
+    let added = 0;
+    Starters.ids().forEach(id => {
+      const s = Starters.build(id);
+      if (!s || decks.some(d => d.name === s.name)) return;
+      decks.push({ id: uid(), name: s.name, subject: s.subject, level: s.level, cards: s.cards.map(toCard) });
+      added++;
+    });
+    persist();
+    refreshSubjectOptions();
+    renderSelect();
+    Gamify.toast(added ? `Added ${added} starter deck(s)` : 'All starter decks are already in your library');
+  }
+
+  // Removes all decks and restores the single default deck.
+  function resetDefaults() {
+    decks = [];
+    const starter = Starters.build('bio-cells') || Starters.build(Starters.ids()[0]);
+    decks.push({ id: uid(), name: starter.name, subject: starter.subject, level: starter.level, cards: starter.cards.map(toCard) });
+    activeId = decks[0].id;
+    persist();
+    refreshSubjectOptions();
+    setActive(activeId);
+    renderSelect();
+    Gamify.toast('Reset to the default library');
+  }
+
   function bindEvents() {
     $('levelSelect').addEventListener('change', e => {
       levelFilter = e.target.value;
@@ -359,6 +429,10 @@ const Builder = (() => {
     $('deckLevel').addEventListener('change', updateDeckMeta);
     $('btnNewDeck').addEventListener('click', newDeck);
     $('btnStarter').addEventListener('click', loadStarter);
+    $('btnAddAll').addEventListener('click', addAllStarters);
+    $('btnResetDefaults').addEventListener('click', () => {
+      if (confirm('Reset the library to the default deck? Your own decks will be removed.')) resetDefaults();
+    });
     $('btnDeleteDeck').addEventListener('click', () => {
       if (confirm('Delete this deck permanently?')) deleteDeck();
     });
@@ -385,5 +459,9 @@ const Builder = (() => {
     syncCodeToggle();
   }
 
-  return { init, bindEvents, getActive, getDecks, persist, setActive, renderSelect, onStatusChange: () => {} };
+  return {
+    init, bindEvents, getActive, getDecks, persist, setActive, renderSelect,
+    addDeck, addCardToNamedDeck,
+    onStatusChange: () => {}
+  };
 })();

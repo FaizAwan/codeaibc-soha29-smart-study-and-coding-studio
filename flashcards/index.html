@@ -59,6 +59,7 @@
 
   <nav class="tabs" role="tablist">
     <button class="tab active" data-view="builder" role="tab">Build</button>
+    <button class="tab" data-view="coding" role="tab">Coding Q&amp;A</button>
     <button class="tab" data-view="flip" role="tab">Flip</button>
     <button class="tab" data-view="quiz" role="tab">Quiz</button>
     <button class="tab" data-view="speed" role="tab">Exam Drill</button>
@@ -109,6 +110,8 @@
         <div class="row">
           <button id="btnNewDeck" class="btn-3d blue">New empty deck</button>
           <button id="btnStarter" class="btn-3d gold">Load starter deck</button>
+          <button id="btnAddAll" class="btn-3d green">Add all starter decks</button>
+          <button id="btnResetDefaults" class="btn-3d ghost">Reset defaults</button>
           <button id="btnDeleteDeck" class="btn-3d red">Delete deck</button>
         </div>
 
@@ -145,6 +148,47 @@
           </div>
         </form>
         <ul id="cardList" class="card-list"></ul>
+      </div>
+    </section>
+
+    <!-- Coding Q&A explorer: searchable built-in bank plus personal Q&As -->
+    <section id="view-coding" class="view">
+      <div class="card">
+        <div class="mascot-row">
+          <div class="mascot" aria-hidden="true">💻</div>
+          <div>
+            <h2>Coding Q&amp;A Explorer</h2>
+            <p class="muted">Search any concept, filter by language or topic, then quiz yourself on the results.</p>
+          </div>
+        </div>
+        <input id="qaSearch" type="text" placeholder="Search: closure, pointer, JOIN, recursion, async..." aria-label="Search coding questions" class="wide-input">
+        <p class="label">Language</p>
+        <div id="qaLangChips" class="chip-row"></div>
+        <p class="label">Topic</p>
+        <div id="qaTopicChips" class="chip-row"></div>
+        <div class="row between">
+          <span id="qaCount" class="muted"></span>
+          <button id="btnQuizMe" class="btn-3d blue">Quiz Me on These</button>
+        </div>
+      </div>
+
+      <div id="qaResults" class="qa-results"></div>
+
+      <div class="card">
+        <h2>Add your own Coding Q&amp;A</h2>
+        <p class="muted small">Saved to your personal deck "My Coding Q&amp;As".</p>
+        <form id="qaAddForm" class="card-form">
+          <div class="row">
+            <select id="qaNewLang" aria-label="Language"></select>
+            <select id="qaNewTopic" aria-label="Topic"></select>
+          </div>
+          <input id="qaNewQ" type="text" placeholder="Question (e.g. What does this print?)" required>
+          <input id="qaNewA" type="text" placeholder="Answer" required>
+          <textarea id="qaNewCode" rows="4" class="code-input" placeholder="Code snippet (optional). Indentation is kept."></textarea>
+          <div class="row">
+            <button type="submit" class="btn-3d green">Save Q&amp;A</button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -238,6 +282,7 @@
   <script src="js/flip.js"></script>
   <script src="js/quiz.js"></script>
   <script src="js/speed.js"></script>
+  <script src="js/coding.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

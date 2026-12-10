@@ -1,6 +1,6 @@
 // App entry: wires up account, tabs, theme, sound, gamification and all modes.
 (function () {
-  const TAB_STEP = { builder: 0, flip: 1, quiz: 2, speed: 3 };
+  const TAB_STEP = { builder: 0, coding: 0, flip: 1, quiz: 2, speed: 3 };
 
   function showView(name) {
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === name));
@@ -10,6 +10,7 @@
     if (name === 'flip' && deck) FlipMode.start(deck, false);
     if (name === 'quiz') QuizMode.start();
     if (name === 'speed') SpeedMode.finish();
+    if (name === 'coding') CodingQA.render();
   }
 
   function loadAccount() {
@@ -19,6 +20,9 @@
     const active = Builder.getActive();
     if (document.getElementById('view-flip').classList.contains('active') && active) {
       FlipMode.start(active, false);
+    }
+    if (document.getElementById('view-coding').classList.contains('active')) {
+      CodingQA.render();
     }
   }
 
@@ -30,6 +34,7 @@
     FlipMode.bindEvents();
     QuizMode.bindEvents();
     SpeedMode.bindEvents();
+    CodingQA.bindEvents();
 
     Account.init(loadAccount);
     Builder.init(() => {});
